@@ -13,7 +13,7 @@ class StudentFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::factory(),
+            'user_id' => User::withoutEvents(fn () => User::factory()->state(['role_id' => 3])->create())->id,
             'student_id' => 'STU' . fake()->unique()->numerify('######'),
             'enrollment_year' => fake()->year(),
             'section' => fake()->randomElement(['A', 'B', 'C']),

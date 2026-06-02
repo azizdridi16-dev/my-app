@@ -28,26 +28,6 @@ class User extends Authenticatable
         ];
     }
 
-    protected static function booted(): void
-    {
-        static::created(function (User $user) {
-            // Automatically create Student record
-            if ($user->isStudent()) {
-                Student::create([
-                    'user_id' => $user->id,
-                    'enrollment_number' => 'STU-' . str_pad($user->id, 5, '0', STR_PAD_LEFT),
-                ]);
-            }
-
-            // Automatically create Teacher record
-            if ($user->isTeacher()) {
-                Teacher::create([
-                    'user_id' => $user->id,
-                ]);
-            }
-        });
-    }
-
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);

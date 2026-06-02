@@ -13,7 +13,7 @@ class TeacherFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::factory(),
+            'user_id' => User::withoutEvents(fn () => User::factory()->state(['role_id' => 2])->create())->id,
             'teacher_id' => 'TCH' . fake()->unique()->numerify('######'),
             'department' => fake()->randomElement(['Computer Science', 'Mathematics', 'Physics', 'Biology']),
             'specialization' => fake()->randomElement(['Programming', 'Data Science', 'Web Development', 'AI/ML']),

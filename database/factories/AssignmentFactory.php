@@ -17,7 +17,7 @@ class AssignmentFactory extends Factory
             'description' => fake()->sentence(),
             'course_id' => Course::factory(),
             'max_score' => 100,
-            'due_date' => fake()->futureDateTime(),
+            'due_date' => fake()->dateTimeBetween('now', '+1 year'),
         ];
     }
 }

@@ -56,7 +56,7 @@ class TeacherController extends Controller
 
             Log::info("Teacher dashboard loaded for teacher_id: {$teacher->id}");
 
-            return view('teacher.dashboard', [
+            return view('teacher-dashboard', [
                 'teacher' => $teacher,
                 'courses' => $courses,
                 'recentGrades' => $recentGrades,
@@ -87,7 +87,7 @@ class TeacherController extends Controller
 
             Log::info("Teacher courses list accessed for teacher_id: {$user->teacher->id}");
 
-            return view('teacher.courses.index', ['courses' => $courses]);
+            return view('teacher-courses', ['courses' => $courses]);
         } catch (\Exception $e) {
             Log::error('TeacherController courses error: ' . $e->getMessage(), ['exception' => $e]);
             return redirect()->route('teacher.dashboard')->with('error', 'Failed to load courses');
@@ -255,7 +255,7 @@ class TeacherController extends Controller
 
             Log::info("Students list accessed for course_id: {$courseId} by teacher_id: {$user->teacher->id}");
 
-            return view('teacher.students.index', [
+            return view('teacher-students', [
                 'course' => $course,
                 'students' => $students,
             ]);
@@ -357,7 +357,7 @@ class TeacherController extends Controller
 
             Log::info("Grades page accessed for course_id: {$courseId} by teacher_id: {$user->teacher->id}");
 
-            return view('teacher.grades.index', [
+            return view('teacher-grades', [
                 'course' => $course,
                 'enrollments' => $enrollments,
                 'grades' => $grades,
@@ -517,7 +517,7 @@ class TeacherController extends Controller
 
             Log::info("Analytics page accessed for course_id: {$courseId} by teacher_id: {$user->teacher->id}");
 
-            return view('teacher.analytics.index', [
+            return view('teacher-analytics', [
                 'course' => $course,
                 'stats' => $stats,
                 'gradeDistribution' => $gradeDistribution,

@@ -22,13 +22,23 @@ class ChatController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        try {
-            // Validate request
-            $validated = $request->validate([
-                'message' => 'required|string|max:5000|min:1',
-            ]);
+        // Check message length before validation for 400 status
+        if ($request->has('message') && strlen($request->message) > 5000) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Message is too long',
+                'error' => 'Message must not exceed 5000 characters',
+            ], 400);
+        }
 
-            $userMessage = $validated['message'];
+        // Validate request (throws ValidationException on failure → 422)
+        $validated = $request->validate([
+            'message' => 'required|string|max:5000|min:1',
+        ]);
+
+        $userMessage = $validated['message'];
+
+        try {
             Log::info('ChatController: Processing message', [
                 'message' => $userMessage,
                 'api_key_set' => !empty(config('services.gemini.api_key')),
@@ -77,9 +87,22 @@ class ChatController extends Controller
      */
     public function history(): JsonResponse
     {
+        $user = request()->user();
+        $histories = \App\Models\ChatHistory::where('user_id', $user->id)
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(fn ($h) => [
+                'id' => $h->id,
+                'message' => $h->message,
+                'response' => $h->response,
+                'context_data' => $h->context_data,
+                'status' => $h->status,
+                'created_at' => $h->created_at,
+            ]);
+
         return response()->json([
             'success' => true,
-            'data' => [],
+            'data' => $histories,
         ]);
     }
 }

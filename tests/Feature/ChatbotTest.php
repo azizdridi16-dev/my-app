@@ -3,23 +3,21 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Models\Role;
+use App\Models\Student;
 use App\Models\ChatHistory;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class ChatbotTest extends TestCase
 {
-    use DatabaseTransactions;
-
     private User $user;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $studentRole = Role::firstOrCreate(['name' => 'student']);
-        $this->user = User::factory()->create(['role_id' => $studentRole->id]);
+        // Use factory to create student (auto-generates user)
+        $student = Student::factory()->create();
+        $this->user = $student->user;
     }
 
     public function test_chatbot_endpoint_requires_authentication(): void

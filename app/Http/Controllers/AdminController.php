@@ -50,7 +50,7 @@ class AdminController extends Controller
 
             Log::info("Admin dashboard accessed by admin_id: {$user->id}");
 
-            return view('admin.dashboard', [
+            return view('admin-dashboard', [
                 'stats' => $stats,
                 'recentUsers' => $recentUsers,
                 'recentCourses' => $recentCourses,
@@ -100,7 +100,7 @@ class AdminController extends Controller
 
             Log::info("Users list accessed by admin_id: {$user->id}");
 
-            return view('admin.users.index', [
+            return view('admin-users', [
                 'users' => $users,
                 'roles' => $roles,
                 'filters' => $request->only(['role', 'search', 'sort_by', 'sort_order']),
@@ -126,7 +126,7 @@ class AdminController extends Controller
 
             $roles = Role::all();
 
-            return view('admin.users.create', ['roles' => $roles]);
+            return view('admin-users', ['roles' => $roles]);
         } catch (\Exception $e) {
             Log::error('AdminController createUserForm error: ' . $e->getMessage(), ['exception' => $e]);
             return redirect()->route('admin.users')->with('error', 'Failed to load form');
@@ -197,7 +197,7 @@ class AdminController extends Controller
 
             $roles = Role::all();
 
-            return view('admin.users.edit', ['user' => $user, 'roles' => $roles]);
+            return view('admin-users', ['user' => $user, 'roles' => $roles]);
         } catch (\Exception $e) {
             Log::error('AdminController editUserForm error: ' . $e->getMessage(), ['exception' => $e]);
             return redirect()->route('admin.users')->with('error', 'Failed to load form');
@@ -315,7 +315,7 @@ class AdminController extends Controller
 
             Log::info("Courses list accessed by admin_id: {$user->id}");
 
-            return view('admin.courses.index', [
+            return view('admin-courses', [
                 'courses' => $courses,
                 'teachers' => $teachers,
                 'filters' => $request->only(['teacher_id', 'search', 'sort_by', 'sort_order']),
@@ -341,7 +341,7 @@ class AdminController extends Controller
 
             $teachers = Teacher::with('user')->get();
 
-            return view('admin.courses.create', ['teachers' => $teachers]);
+            return view('admin-courses', ['teachers' => $teachers]);
         } catch (\Exception $e) {
             Log::error('AdminController createCourseForm error: ' . $e->getMessage(), ['exception' => $e]);
             return redirect()->route('admin.courses')->with('error', 'Failed to load form');
@@ -414,7 +414,7 @@ class AdminController extends Controller
 
             $teachers = Teacher::with('user')->get();
 
-            return view('admin.courses.edit', ['course' => $course, 'teachers' => $teachers]);
+            return view('admin-courses', ['course' => $course, 'teachers' => $teachers]);
         } catch (\Exception $e) {
             Log::error('AdminController editCourseForm error: ' . $e->getMessage(), ['exception' => $e]);
             return redirect()->route('admin.courses')->with('error', 'Failed to load form');
@@ -584,7 +584,7 @@ class AdminController extends Controller
 
             Log::info("Statistics page accessed by admin_id: {$user->id}");
 
-            return view('admin.statistics', [
+            return view('admin-statistics', [
                 'stats' => $stats,
                 'topCourses' => $topCourses,
                 'userGrowth' => $userGrowth,

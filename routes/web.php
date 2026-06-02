@@ -208,8 +208,10 @@ Route::middleware(['auth'])->group(function () {
 
         Route::post('/teacher/courses', function (\Illuminate\Http\Request $request) {
             $request->validate([
-                'course_code' => 'required|unique:courses',
+                'course_code' => 'required|unique:courses,code',
                 'title' => 'required|string|max:255',
+                'description' => 'required|string|max:1000',
+                'semester' => 'required|string|max:20',
                 'credits' => 'required|integer|min:1|max:4',
             ]);
 
@@ -218,8 +220,10 @@ Route::middleware(['auth'])->group(function () {
             );
             \App\Models\Course::create([
                 'teacher_id' => $teacher->id,
-                'course_code' => $request->course_code,
-                'title' => $request->title,
+                'code' => $request->course_code,
+                'name' => $request->title,
+                'description' => $request->description,
+                'semester' => $request->semester,
                 'credits' => $request->credits,
             ]);
 

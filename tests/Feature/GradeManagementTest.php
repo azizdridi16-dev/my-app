@@ -8,13 +8,10 @@ use App\Models\Teacher;
 use App\Models\Student;
 use App\Models\Course;
 use App\Models\Grade;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class GradeManagementTest extends TestCase
 {
-    use DatabaseTransactions;
-
     private User $teacherUser;
     private Teacher $teacher;
     private User $studentUser;
@@ -25,14 +22,12 @@ class GradeManagementTest extends TestCase
     {
         parent::setUp();
 
-        $teacherRole = Role::firstOrCreate(['name' => 'teacher']);
-        $studentRole = Role::firstOrCreate(['name' => 'student']);
+        // Use factory to create teacher and student (auto-generate user_ids)
+        $this->teacher = Teacher::factory()->create();
+        $this->teacherUser = $this->teacher->user;
 
-        $this->teacherUser = User::factory()->create(['role_id' => $teacherRole->id]);
-        $this->teacher = Teacher::factory()->create(['user_id' => $this->teacherUser->id]);
-
-        $this->studentUser = User::factory()->create(['role_id' => $studentRole->id]);
-        $this->student = Student::factory()->create(['user_id' => $this->studentUser->id]);
+        $this->student = Student::factory()->create();
+        $this->studentUser = $this->student->user;
 
         $this->course = Course::factory()->create(['teacher_id' => $this->teacher->id]);
     }

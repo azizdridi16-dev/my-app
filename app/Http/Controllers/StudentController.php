@@ -26,7 +26,7 @@ class StudentController extends Controller
     /**
      * Student dashboard with overview
      */
-    public function dashboard()
+    public function dashboard(): JsonResponse
     {
         $user = Auth::user();
         $student = $user->student;
@@ -36,50 +36,70 @@ class StudentController extends Controller
         $gpa = $this->calculateGPA($student);
         $assignments = Assignment::whereIn('course_id', $student->enrollments()->pluck('course_id'))->latest()->limit(5)->get();
 
-        return view('student-dashboard', [
-            'user' => $user,
-            'student' => $student,
-            'courses' => $courses,
-            'grades' => $grades,
-            'gpa' => $gpa,
-            'assignments' => $assignments,
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'user' => ['name' => $user->name, 'email' => $user->email],
+                'courses' => $courses->map(fn ($e) => [
+                    'id' => $e->course->id,
+                    'name' => $e->course->name,
+                    'code' => $e->course->code,
+                ]),
+                'grades' => $grades->map(fn ($g) => [
+                    'id' => $g->id,
+                    'score' => $g->score,
+                    'letter_grade' => $g->letter_grade,
+                    'course' => $g->course->name ?? null,
+                ]),
+                'gpa' => $gpa,
+                'assignments' => $assignments,
+            ],
         ]);
     }
 
     /**
      * Get enrolled courses
      */
-    public function courses()
+    public function courses(): JsonResponse
     {
         $user = Auth::user();
         $student = $user->student;
-        $courses = $student->enrollments()->with('course')->get();
+        $enrollments = $student->enrollments()->with('course')->get();
 
-        return view('student-courses', [
-            'courses' => $courses,
+        return response()->json([
+            'success' => true,
+            'data' => $enrollments->map(fn ($e) => [
+                'id' => $e->course->id,
+                'name' => $e->course->name,
+                'code' => $e->course->code,
+            ]),
         ]);
     }
 
     /**
      * Get grades and GPA
      */
-    public function grades()
+    public function grades(): JsonResponse
     {
         $user = Auth::user();
         $student = $user->student;
         $grades = $student->grades()->with('course')->get();
-        $gpa = $this->calculateGPA($student);
 
-        return view('student-grades', [
-            'grades' => $grades,
-            'gpa' => $gpa,
+        return response()->json([
+            'success' => true,
+            'data' => $grades->map(fn ($g) => [
+                'id' => $g->id,
+                'score' => $g->score,
+                'letter_grade' => $g->letter_grade,
+                'course' => $g->course->name ?? null,
+            ]),
         ]);
     }
 
     /**
      * Get assignments
      */
-    public function assignments()
+    public function assignments(): JsonResponse
     {
         $user = Auth::user();
         $student = $user->student;
@@ -90,8 +110,9 @@ class StudentController extends Controller
             ->orderBy('due_date', 'asc')
             ->get();
 
-        return view('student-assignments', [
-            'assignments' => $assignments,
+        return response()->json([
+            'success' => true,
+            'data' => $assignments,
         ]);
     }
 

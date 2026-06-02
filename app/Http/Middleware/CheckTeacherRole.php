@@ -22,7 +22,7 @@ class CheckTeacherRole
 
         $user = auth()->user();
 
-        if (!property_exists($user, 'role') || $user->role !== 'teacher') {
+        if (!$user->isTeacher()) {
             return response()->json(['message' => 'Forbidden: Teacher role required'], 403);
         }
 

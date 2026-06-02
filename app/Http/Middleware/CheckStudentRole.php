@@ -22,7 +22,7 @@ class CheckStudentRole
 
         $user = auth()->user();
 
-        if (!property_exists($user, 'role') || $user->role !== 'student') {
+        if (!$user->isStudent()) {
             return response()->json(['message' => 'Forbidden: Student role required'], 403);
         }
 

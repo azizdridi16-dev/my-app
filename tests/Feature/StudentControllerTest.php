@@ -9,13 +9,10 @@ use App\Models\Grade;
 use App\Models\Course;
 use App\Models\Teacher;
 use App\Models\Enrollment;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class StudentControllerTest extends TestCase
 {
-    use DatabaseTransactions;
-
     private User $studentUser;
     private Student $student;
     private User $teacherUser;
@@ -25,14 +22,12 @@ class StudentControllerTest extends TestCase
     {
         parent::setUp();
 
-        $studentRole = Role::firstOrCreate(['name' => 'student']);
-        $teacherRole = Role::firstOrCreate(['name' => 'teacher']);
+        // Use factory to create student and teacher (auto-generate user_ids)
+        $this->student = Student::factory()->create();
+        $this->studentUser = $this->student->user;
 
-        $this->studentUser = User::factory()->create(['role_id' => $studentRole->id]);
-        $this->student = Student::factory()->create(['user_id' => $this->studentUser->id]);
-
-        $this->teacherUser = User::factory()->create(['role_id' => $teacherRole->id]);
-        $this->teacher = Teacher::factory()->create(['user_id' => $this->teacherUser->id]);
+        $this->teacher = Teacher::factory()->create();
+        $this->teacherUser = $this->teacher->user;
     }
 
     public function test_student_can_view_own_dashboard(): void
@@ -47,9 +42,8 @@ class StudentControllerTest extends TestCase
     public function test_student_cannot_view_other_student_data(): void
     {
         // Create another student
-        $otherStudentRole = Role::firstOrCreate(['name' => 'student']);
-        $otherStudentUser = User::factory()->create(['role_id' => $otherStudentRole->id]);
-        $otherStudent = Student::factory()->create(['user_id' => $otherStudentUser->id]);
+        $otherStudent = Student::factory()->create();
+        $otherStudentUser = $otherStudent->user;
 
         // Create a grade for the other student
         $course = Course::factory()->create(['teacher_id' => $this->teacher->id]);

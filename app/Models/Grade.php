@@ -13,7 +13,7 @@ class Grade extends Model
     protected $fillable = ['student_id', 'course_id', 'assignment_id', 'score', 'grade_letter', 'type', 'feedback', 'teacher_id'];
 
     protected $casts = [
-        'score' => 'decimal:2',
+        'score' => 'float',
     ];
 
     public function student(): BelongsTo
@@ -34,6 +34,12 @@ class Grade extends Model
     public function teacher(): BelongsTo
     {
         return $this->belongsTo(Teacher::class);
+    }
+
+    // Mutator: map letter_grade writes to grade_letter column
+    public function setLetterGradeAttribute($value): void
+    {
+        $this->attributes['grade_letter'] = $value;
     }
 
     // Accessor for compatibility with 'letter_grade' usage

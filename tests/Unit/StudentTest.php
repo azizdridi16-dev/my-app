@@ -8,31 +8,21 @@ use App\Models\Course;
 use App\Models\Teacher;
 use App\Models\User;
 use App\Models\Role;
-use PHPUnit\Framework\TestCase;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Tests\TestCase as BaseTestCase;
+use Tests\TestCase;
 
-class StudentTest extends BaseTestCase
+class StudentTest extends TestCase
 {
-    use DatabaseTransactions;
-
     private Student $student;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        // Create roles
-        $studentRole = Role::firstOrCreate(['name' => 'student']);
-        $teacherRole = Role::firstOrCreate(['name' => 'teacher']);
+        // Use factory to create student (will auto-generate user_id)
+        $this->student = Student::factory()->create();
 
-        // Create student user
-        $studentUser = User::factory()->create(['role_id' => $studentRole->id]);
-        $this->student = Student::factory()->create(['user_id' => $studentUser->id]);
-
-        // Create teacher
-        $teacherUser = User::factory()->create(['role_id' => $teacherRole->id]);
-        $teacher = Teacher::factory()->create(['user_id' => $teacherUser->id]);
+        // Create a teacher for course creation
+        $teacher = Teacher::factory()->create();
 
         // Create courses
         Course::factory(3)->create(['teacher_id' => $teacher->id]);

@@ -22,7 +22,7 @@ class CheckAdminRole
 
         $user = auth()->user();
 
-        if (!property_exists($user, 'role') || $user->role !== 'admin') {
+        if (!$user->isAdmin()) {
             return response()->json(['message' => 'Forbidden: Admin role required'], 403);
         }
 
